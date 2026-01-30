@@ -1,98 +1,147 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  FlatList, 
+  Image, 
+  TouchableOpacity, 
+  SafeAreaView
+} from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// ✅ Correct relative path from app/(tabs)/index.tsx to your local avatar
+import ohisa from '../../assets/images/ohisa.png';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+// Mock Data for Social Feed
+const POSTS = [
+  {
+    id: '1',
+    user: 'oduho',
+    handle: '@oduho',
+    avatar: ohisa, //  local avatar
+    image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800', // post image stays remote
+    caption: 'Exploring the mountains this weekend! The view was absolutely breathtaking. 🏔️',
+    likes: 124,
+    comments: 12,
+  },
+  {
+    id: '2',
+    user: 'Obwala',
+    handle: '@ewot',
+    avatar: ohisa, // 
+    image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800',
+    caption: 'Deep work session. Building something cool with React Native! 🚀 #coding',
+    likes: 89,
+    comments: 5,
+  },
+];
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+const Home: React.FC = () => {
+  const renderItem = ({ item }: { item: typeof POSTS[0] }) => (
+    <View style={styles.postCard}>
+      {/* Header */}
+      <View style={styles.postHeader}>
+        {/*  Local avatar */}
+        <Image source={item.avatar} style={styles.avatar} />
+        <View>
+          <Text style={styles.userName}>{item.user}</Text>
+          <Text style={styles.userHandle}>{item.handle}</Text>
+        </View>
+        <TouchableOpacity style={styles.moreButton}>
+          <Text style={styles.moreText}>•••</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Caption */}
+      <Text style={styles.caption}>{item.caption}</Text>
+
+      {/* Post Image (remote or local) */}
+      <Image
+        source={typeof item.image === 'string' ? { uri: item.image } : item.image}
+        style={styles.postImage}
+      />
+
+      {/* Interaction Bar */}
+      <View style={styles.interactionBar}>
+        <TouchableOpacity style={styles.interactionButton}>
+          <Text style={styles.interactionIcon}>❤️ {item.likes}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.interactionButton}>
+          <Text style={styles.interactionIcon}>💬 {item.comments}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.interactionButton}>
+          <Text style={styles.interactionIcon}>📤 Share</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
-}
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <FlatList
+        data={POSTS}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listPadding}
+        ListHeaderComponent={() => (
+          <View style={styles.header}>
+            <Text style={styles.title}>Feed</Text>
+            <Text style={styles.subtitle}>See what your friends are up to</Text>
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+};
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: { flex: 1, backgroundColor: '#f8fafc' },
+  listPadding: { paddingBottom: 30 },
+  header: {
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+    marginBottom: 10,
+  },
+  title: { fontSize: 28, fontWeight: '800', color: '#1e293b' },
+  subtitle: { fontSize: 15, color: '#64748b', marginTop: 4 },
+  postCard: {
+    backgroundColor: '#fff',
+    marginBottom: 12,
+    paddingVertical: 16,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  postHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    paddingHorizontal: 16,
+    marginBottom: 12,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  avatar: { width: 44, height: 44, borderRadius: 22, marginRight: 12 },
+  userName: { fontSize: 16, fontWeight: '700', color: '#1e293b' },
+  userHandle: { fontSize: 13, color: '#64748b' },
+  moreButton: { marginLeft: 'auto' },
+  moreText: { color: '#94a3b8', fontSize: 18 },
+  caption: {
+    fontSize: 15,
+    color: '#334155',
+    lineHeight: 22,
+    paddingHorizontal: 16,
+    marginBottom: 12,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  postImage: { width: '100%', height: 300, backgroundColor: '#f1f5f9' },
+  interactionBar: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
+  interactionButton: { marginRight: 24 },
+  interactionIcon: { fontSize: 14, fontWeight: '600', color: '#475569' },
 });
+
+export default Home;
